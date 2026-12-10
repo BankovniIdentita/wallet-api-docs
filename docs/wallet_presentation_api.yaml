@@ -845,6 +845,70 @@ paths:
               description: Unique ID for each API call for support purposes.
               schema:
                 $ref: "#/components/schemas/traceId"
+  
+  /{issuerId}/revoke:
+    post:
+      summary: Endpoint to revoke issued credetial.
+      description: |
+        Endoint to revoke issued credential with jtis or status list uri and idx.
+      parameters:
+        - name: issuerId
+          in: path
+          description: issuer id
+          schema:
+            type: string
+      security:
+        - Bearer: []
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ByJtis'
+                - $ref: '#/components/schemas/ByStatusListUri'
+      responses:
+        "200":
+          description: "OK"
+          headers:
+            traceId:
+              description: Revocation successful, returns revocation response.
+              schema:
+                $ref: "#/components/schemas/traceId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeResult"
+        "400":
+          description: "Bad request"
+          headers: 
+            traceId:
+              description: Revocation successful, returns revocation response.
+              schema:
+                $ref: "#/components/schemas/traceId"
+        "401":
+          description: "Unauthorized request"
+          headers:
+            traceId:
+              description: Unique ID for each API call for support purposes.
+              schema:
+                $ref: "#/components/schemas/traceId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/unauthorized"
+              example:
+                error: "UNAUTHORIZED"
+                error_description: "Invalid/missing access token"  
+        "404":
+          description: "Not found, cant find issued credentials with current request"
+          heaaders:
+            traceId:
+              description: Unique ID for each API call for support purposes.
+              schema:
+                $ref: "#/components/schemas/traceId"
+
+
   /profile:
     get:
       summary: Returns an extended (down to AML) set of authenticated End-User information.
@@ -3213,6 +3277,70 @@ components:
           type: array
           items:
             type: string
+    
+    RevokeRequest:
+      type: object
+      
+    ByJtis:
+      allOf: 
+        - $ref: '#/components/schemas/RevokeRequest'
+        - type: object
+          required:
+            - jtis
+          properties:
+            jtis:
+              type: array
+              items:
+                type: string
+
+    ByStatusListUri:
+      allOf:
+        - $ref: '#/components/schemas/RevokeRequest'
+        - type: object
+          required:
+            - status_list_uri
+            - idx
+          properties:
+            status_list_uri:
+              type: string
+            idx:
+              type: array
+              items:
+                type: integer
+                format: int64
+
+    RevokeResult:
+      oneOf:
+        - $ref: '#/components/schemas/Jtis'
+        - $ref: '#/components/schemas/StatusList'
+      
+    Jtis:
+      type: object
+      required:
+        - jti
+      properties:
+        jti:
+          type: array
+          items:
+            type: string
+
+    StatusList:
+      type: object
+      required:
+        - status_list
+        - idxs
+      properties:
+        status_list:
+          type: array
+          items:
+            type: string
+        idxs:
+          type: array
+          items:
+            type: integer
+            format: int64
+
+
     PresentationClaims:
       type: object
       description: >-

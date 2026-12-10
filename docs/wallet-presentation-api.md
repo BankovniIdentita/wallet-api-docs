@@ -489,3 +489,97 @@ Content-Type: application/json;charset=utf-8
   }
 }
 ```
+
+
+## POST /{issuerId}/revoke
+Endpoint for revocation issued credentials with jtis or with status list uri and idxs.
+Returns revoked credential jtis or status list uri with idx.
+
+### Request
+| `type` value     | Variant                                        |
+|------------------|------------------------------------------------|
+| `jtis`           | [ByJtis](#byjtis)                    |
+| `status_list_uri`| [ByStatusListUri](#bystatuslisturi)    |
+
+#### ByJtis
+Used for revocation with `jtis`.
+
+| Field       | Type   | Required | Description  |
+|-------------|--------|----------|--------------|
+| `jtis` | `string[]` | yes    | jti   |
+
+```http
+POST /{issuerId}/revoke HTTP/2
+Host: bankid.cz
+Accept: application/json
+Authorization: Bearer c03e997c-aa96-4b3f-ad0c-98626833145d
+```
+```json
+{
+  "jtis": ["..."]
+}
+```
+
+#### ByStatusListUri
+
+Used for revocation with `status_list_uri` and `idx`.
+
+| Field           | Type   | Required | Description     |
+|-----------------|--------|----------|-----------------|
+| `status_list_uri` | `string` | yes      | status list uri  |
+| `idx`           | `long[]` | yes | indexes in status list
+
+```http
+POST /{issuerId}/revoke HTTP/2
+Host: bankid.cz
+Accept: application/json
+Authorization: Bearer c03e997c-aa96-4b3f-ad0c-98626833145d
+```
+```json
+{
+  "status_list_uri": "https://....",
+  "idx": []
+}
+```
+
+### Responses
+| Status | Description     | Body          |
+|--------|-----------------|---------------|
+| 200    | Revocation successful | [RevokeResult](#revokeresult) |
+| 400    |  Bad request    |               |
+| 401    | Unauthorized request|       |
+| 404    | Not found, cant find issued credentials with current request | |
+
+
+### RevokeResult
+Revoke response.
+
+| `type` value  | Variant         |
+|---------------|-----------------|
+| `Jtis`        | [Jtis](#jtis)   |
+| `StatusList`  | [StatusList](#statuslist) |
+
+
+#### Jtis
+| Field     | Type      | Description    |
+|-----------|-----------|----------------|
+| `jti`    | `string[]` | List of jtis |
+
+```json
+{
+  "jti": ["..."]
+}
+```
+
+#### StatusList
+| Field     | Type      | Description    |
+|-----------|-----------|----------------|
+| `status_list`| `string[]` | List of status list uri |
+| `idxs` | `long[]` | List of indexes from status list |
+
+```json
+{
+  "status_list": ["..."],
+  "idxs": []
+}
+```
